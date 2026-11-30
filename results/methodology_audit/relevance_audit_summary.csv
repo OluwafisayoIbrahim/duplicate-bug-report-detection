@@ -1,0 +1,3 @@
+dataset,eligible_queries,queries_with_additional,fraction_with_additional,direct_relevance_assignments,additional_group_assignments,mean_direct_earlier,mean_group_earlier
+eclipse,2174,870,0.40018399264029436,2266,3313,1.0423183072677094,2.56623735050598
+issuedupes,2258,182,0.08060230292294066,2267,237,1.003985828166519,1.1089459698848538
