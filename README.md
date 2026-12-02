@@ -2,6 +2,8 @@
 
 This is a research project on duplicate bug report detection framed as a **chronological retrieval problem**: given a new report, rank earlier reports that may describe the same problem. It compares lexical retrieval, dataset-specific MiniLM fine-tuning, lexical-semantic fusion, technical-entity reranking, and repository-aware candidate selection on Eclipse Platform and IssueDupesLite.
 
+The models are uploaded on Hugging Face here: [MiniLM Eclipse Pilot](https://huggingface.co/OluwafisayoIbrahim/duplicate-bug-minilm-eclipse-pilot), [MiniLM IssueDupesLite Pilot](https://huggingface.co/OluwafisayoIbrahim/duplicate-bug-minilm-issuedupes-pilot), [MiniLM IssuesDupes 1epoch](https://huggingface.co/OluwafisayoIbrahim/duplicate-bug-minilm-issuedupes-1epoch). 
+
 ## Research at a glance
 
 - **Fusion improves some retrieval measures, but uncertainty matters.** On the primary test, hybrid MRR is 0.3088 for Eclipse and 0.7153 for IssueDupesLite. Its MRR differences from MiniLM have bootstrap intervals that include zero.
