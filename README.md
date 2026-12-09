@@ -344,7 +344,3 @@ This script needs NumPy and Matplotlib (included in the lock file), writes only 
 | [assets/figures/](assets/figures/) | Generated README SVGs |
 
 `data/` contains local raw/processed inputs; `models/` contains local checkpoints and caches. Their availability depends on the local workspace. Start with `src/evaluate.py` for benchmark construction, `src/evaluate_final_test.py` for frozen scoring, and `src/evaluate_relevance_sensitivity.py` for alternate labels.
-
-## Future research
-
-Next steps are independently held-out datasets and time periods, time-stamped duplicate-link histories, broader fine-tuning and seed comparisons, and better handling of long reports. Repository-aware methods should measure cross-repository duplicate coverage and wall-clock cost, not only ranking gains. Entity reranking needs tests of extraction quality and failure-aware weighting before assuming transfer across projects. A deployment-oriented extension would include nonduplicate queries, threshold calibration, and human triage evaluation.
