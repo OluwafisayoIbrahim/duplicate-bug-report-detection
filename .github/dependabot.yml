@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+  - package-ecosystem: pip
+    directory: /ci/protocol
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+  - package-ecosystem: pip
+    directory: /ci/docs
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1

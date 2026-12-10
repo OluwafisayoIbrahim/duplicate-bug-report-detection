@@ -385,6 +385,39 @@ def calculate_metrics(ranks, relevant_local):
     }
 
 
+def candidates(timestamps, query_idx, mode, repositories):
+    cutoff = np.searchsorted(timestamps, timestamps[query_idx], side="left")
+    if mode == "unrestricted":
+        return np.arange(cutoff)
+    if mode == "same_repository":
+        return np.flatnonzero(repositories[:cutoff] == repositories[query_idx])
+    raise ValueError(f"Unknown mode: {mode}")
+
+
+def fused_ranks(lexical_ranks, semantic_ranks, fusion):
+    return get_ranks(
+        fusion["lexical_weight"] / (fusion["rrf_k"] + lexical_ranks)
+        + fusion["semantic_weight"] / (fusion["rrf_k"] + semantic_ranks)
+    )
+
+
+def fit_tfidf(issues, fitting_indices):
+    vectorizer = TfidfVectorizer(
+        lowercase=True,
+        norm="l2",
+        min_df=1,
+        dtype=np.float32,
+    )
+
+    vectorizer.fit(
+        issues.iloc[fitting_indices]["text"].tolist()
+    )
+
+    return vectorizer.transform(
+        issues["text"].tolist()
+    )
+
+
 def evaluate_dataset(
     dataset,
     settings,
@@ -427,20 +460,7 @@ def evaluate_dataset(
         config_hash,
     )
 
-    vectorizer = TfidfVectorizer(
-        lowercase=True,
-        norm="l2",
-        min_df=1,
-        dtype=np.float32,
-    )
-
-    vectorizer.fit(
-        issues.iloc[fitting_indices]["text"].tolist()
-    )
-
-    tfidf = vectorizer.transform(
-        issues["text"].tolist()
-    )
+    tfidf = fit_tfidf(issues, fitting_indices)
 
     entities = load_entities(
         issues, dataset=dataset
@@ -472,12 +492,6 @@ def evaluate_dataset(
         query_id = str(query.issue_id)
         query_idx = id_to_idx[query_id]
 
-        cutoff = np.searchsorted(
-            timestamps,
-            timestamps[query_idx],
-            side="left",
-        )
-
         relevant_ids = set(
             str(x) for x in relevant[query_id]
         )
@@ -485,18 +499,7 @@ def evaluate_dataset(
         modes = settings["candidate_modes"]
 
         for mode in modes:
-            if mode == "unrestricted":
-                candidate_indices = np.arange(cutoff)
-
-            elif mode == "same_repository":
-                query_repo = repositories[query_idx]
-
-                candidate_indices = np.flatnonzero(
-                    repositories[:cutoff] == query_repo
-                )
-
-            else:
-                raise ValueError(f"Unknown mode: {mode}")
+            candidate_indices = candidates(timestamps, query_idx, mode, repositories)
 
             if len(candidate_indices) == 0:
                 continue
@@ -533,16 +536,7 @@ def evaluate_dataset(
             lexical_ranks = get_ranks(lexical_scores)
             semantic_ranks = get_ranks(semantic_scores)
 
-            fusion = config["fusion"]
-
-            fused_scores = (
-                fusion["lexical_weight"]
-                / (fusion["rrf_k"] + lexical_ranks)
-                + fusion["semantic_weight"]
-                / (fusion["rrf_k"] + semantic_ranks)
-            )
-
-            hybrid_ranks = get_ranks(fused_scores)
+            hybrid_ranks = fused_ranks(lexical_ranks, semantic_ranks, config["fusion"])
 
             rankings = {
                 "minilm": semantic_ranks,

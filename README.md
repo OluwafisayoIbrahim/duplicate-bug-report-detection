@@ -244,7 +244,25 @@ The experiments separate three effects: complementary retrieval signals, candida
 
 ## Installation and reproducibility
 
-Run commands from the repository root. The local environment inspected for this documentation uses Python 3.13.1. The lock file captures dependencies; `requirements.txt` is currently empty and is not sufficient for installation.
+Run commands from the repository root. The local research environment uses Python 3.13.1. The full experiment dependencies are recorded in `requirements-lock.txt`.
+
+### Lightweight CI
+
+The Python 3.13 checks run on pull requests and pushes to `master`. In a fresh environment, run the following to reproduce them locally.
+
+```sh
+python -m pip install -r ci/protocol/requirements.txt -r ci/docs/requirements.txt
+python -m compileall -q src scripts tests
+ruff check --select E9,F63,F7,F82 src scripts tests
+python scripts/check_notebooks.py
+python -m unittest discover -s tests -v
+python scripts/check_results.py
+python -m scripts.check_docs
+```
+
+Protocol tests use synthetic reports and vectors. The integrity check verifies paired query populations, summary metrics, bootstrap metadata and the SHA-256 digests of the committed final-test and methodology-audit artifacts in `ci/result_hashes.json`. The manifest records fingerprints for separately supplied inputs. The documentation check regenerates figures in a temporary directory on changes to the README, charts, plotting code or chart inputs. Weekly Dependabot pull requests cover Actions and the CI dependencies.
+
+### Full local reproduction
 
 ```powershell
 python -m venv .venv
@@ -326,7 +344,3 @@ This script needs NumPy and Matplotlib (included in the lock file), writes only 
 | [assets/figures/](assets/figures/) | Generated README SVGs |
 
 `data/` contains local raw/processed inputs; `models/` contains local checkpoints and caches. Their availability depends on the local workspace. Start with `src/evaluate.py` for benchmark construction, `src/evaluate_final_test.py` for frozen scoring, and `src/evaluate_relevance_sensitivity.py` for alternate labels.
-
-## Future research
-
-Next steps are independently held-out datasets and time periods, time-stamped duplicate-link histories, broader fine-tuning and seed comparisons, and better handling of long reports. Repository-aware methods should measure cross-repository duplicate coverage and wall-clock cost, not only ranking gains. Entity reranking needs tests of extraction quality and failure-aware weighting before assuming transfer across projects. A deployment-oriented extension would include nonduplicate queries, threshold calibration, and human triage evaluation.
